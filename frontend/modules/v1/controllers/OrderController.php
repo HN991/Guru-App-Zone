@@ -1,0 +1,106 @@
+<?php
+
+namespace frontend\modules\v1\controllers;
+
+use common\models\ApiUser;
+use common\models\Order;
+use common\models\OrderItem;
+use common\models\Product;
+use common\models\Transaction;
+use Exception;
+
+class OrderController extends BaseController
+{
+
+//    public function actionOrder()
+//    {
+//        if(!$cart = $this->getParam('cart')){
+//            return $this->respond(false, 'Cart not found.');
+//        }
+//
+//        if(count($cart) == 0){
+//            return $this->respond(false, 'Cart is empty.');
+//        }
+//
+//        $tx = \Yii::$app->db->beginTransaction();
+//        try{
+//
+//            $order = new Order();
+//            $order->userid = \Yii::$app->user->id;
+//            if(!$order->save()){
+//                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
+//            }
+//            $total = 0;
+//            foreach ($cart as $item){
+//
+//                if($product = Product::findOne($cart->prodcut)) {
+//                    $orderitem = new OrderItem();
+//                    $orderitem->orderid = $order->id;
+//                    $orderitem->productid = $item['prodcut'];
+//                    $orderitem->quantity = $item['quantity'];
+//                    $orderitem->sub_total = ($item['quantity'] * $product->price);
+//                    $total += $orderitem->sub_total;
+//                    if(!$orderitem->save()){
+//                        throw new Exception("Sorry, something went wrong. Please try again", 0, $orderitem->getErrors());
+//                    }
+//                }
+//            }
+//
+//            $order->total = $total;
+//            if(!$order->save()){
+//                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
+//            }
+//
+//            $tx->commit();
+//            return $this->respond(true, "Order Placed successfully. Ref: {$order->id}", [
+//                'id' => $order->id,
+//                'total' => $order->total
+//            ]);
+//        }catch (Exception $ex){
+//            $tx->rollBack();
+//            return $this->respond(false, $ex->getMessage(), null, $ex->getTrace());
+//        }
+//    }
+
+    public function actionUpdatePayment()
+    {
+    }
+
+    public function actionBuy(){
+        if(!$productid = $this->getParam('product')){
+            return $this->respond(false, 'Product ID should be specified.');
+        }
+
+        if(!$product = Product::findOne($productid)){
+            return $this->respond(false, 'Product not found.');
+        }
+
+        $user = ApiUser::findOne(\Yii::$app->user->id);
+
+        if(!$user || empty($user->phone) || $user->phone_verified == 0){
+            return $this->respond(false, 'Phone no not verified. Please verify before payments.');
+        }
+
+        $transaction = new Transaction();
+        $transaction->app = $user->app;
+        $transaction->userid = $user->id;
+        $transaction->product = $product->id;
+        $transaction->amount = $product->price;
+        $transaction->method = 'phone';
+        $transaction->payment_reference = $user->hps;
+        $transaction->payment_status = Transaction::STATUS_PENDING;
+
+        if(!$transaction->save()){
+            return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
+        }
+
+        try{
+            if(\Yii::$app->guru->charge($transaction)){
+                return $this->respond(true);
+            }
+        }catch (Exception $ex){
+            return $this->respond(false, $ex->getMessage());
+        }
+
+    }
+}

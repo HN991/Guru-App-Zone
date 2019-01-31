@@ -1,0 +1,109 @@
+<?php
+
+namespace frontend\modules\v1\controllers;
+
+
+use common\models\ApiKey;
+use common\models\ApiUser;
+use OTPHP\TOTP;
+use yii\filters\AccessControl;
+
+class AuthController extends BaseController
+{
+
+
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'only' => ['login-phone', 'logout'],
+            'rules' => [
+                [
+                    'allow' => true,
+                    'actions' => ['login-phone', 'verify-phone'],
+                    'roles' => ['?'],
+                ],
+                [
+                    'allow' => true,
+                    'actions' => ['logout'],
+                    'roles' => ['@'],
+                ],
+            ],
+        ];
+
+        $behaviors['authenticator']['except'][] = 'login-phone';
+        $behaviors['authenticator']['except'][] = 'verify-phone';
+
+
+        return $behaviors;
+    }
+
+    public function actionLoginPhone(){
+        $phone =  $this->getParam('phone');
+        if(!$user = ApiUser::findOne(['phone' => $phone])){
+            $user = new ApiUser();
+            $user->auth =  'phone';
+            $user->phone =  $phone;
+            $user->confirmed = 0;
+            if($user->save(false) && \Yii::$app->guru->authMobile($phone)){
+                return $this->respond(true,"We sent you a sms with the OTP");
+            }
+        }else{
+            //resend token
+            if(\Yii::$app->guru->authMobile($phone)){
+                return $this->respond(true,"We sent you a sms with the OTP");
+            }
+        }
+//        $otpg = $this->OtpGenerator($user->id, $user->phone);
+//        $otp = $otpg->now();
+//        return $this->respond(true,"We sent you an sms with OTP ($otp) code.");
+
+        return $this->respond(false,"Sorry, something went wrong. Please try again", $phone);
+    }
+
+    public function actionVerifyPhone(){
+        $phone =  $this->getParam('phone');
+        $otp =  $this->getParam('otp');
+        $user = ApiUser::findOne(['phone' => $phone]);
+        if($user->save(false)){
+            try{
+                $hps = \Yii::$app->guru->verifyMobile($phone, $otp);
+                if($user->confirmed == 0){
+                    $user->confirmed = 1;
+                }
+                $user->hps = $hps;
+                $user->phone_verified = 1;
+                $user->save(false);
+                //generate key
+                $apikey = new ApiKey();
+                $apikey->userid = $user->id;
+                $apikey->token = md5(time(). 'rnnDstr#((012' . $user->id);
+                if($apikey->save(true)){
+                    return $this->respond(true, '', [
+                        'token' => $apikey->token,
+                    ]);
+                }else{
+                    return $this->respond(false,"Sorry, something went wrong. Please try again", null, $apikey->getErrors());
+                }
+            }catch (\Exception $ex){
+                return $this->respond(false,$ex->getMessage());
+
+            }
+        }else{
+            return $this->respond(false,"Sorry, something went wrong. Please try again");
+        }
+    }
+
+    public function actionLogout()
+    {
+
+    }
+
+
+    private function OtpGenerator($id, $phone){
+        $hash = base64_encode(md5($id . $phone));
+        return TOTP::create($hash, 30);
+    }
+}
