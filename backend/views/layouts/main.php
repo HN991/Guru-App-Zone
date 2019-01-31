@@ -37,6 +37,10 @@ AppAsset::register($this);
     ]);
     $menuItems = [
         ['label' => 'Home', 'url' => ['/site/index']],
+        ['label' => 'Products', 'url' => ['/product/index']],
+        ['label' => 'Users', 'url' => ['/api-user/index']],
+        ['label' => 'App Settings', 'url' => ['/app-setting/index']],
+        ['label' => 'User Settings', 'url' => ['/user-setting/index']],
     ];
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];

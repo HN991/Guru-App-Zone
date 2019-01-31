@@ -9,6 +9,7 @@ use Yii;
  *
  * @property int $id
  * @property string $name
+ * @property int $owner
  * @property string $owner_name
  * @property string $owner_email
  * @property string $apikey
@@ -19,10 +20,12 @@ use Yii;
  * @property string $updated_at
  *
  * @property ApiUser[] $apiUsers
+ * @property User $id0
  * @property AppSetting[] $appSettings
  * @property Order[] $orders
  * @property Point[] $points
  * @property Product[] $products
+ * @property Transaction[] $transactions
  */
 class App extends \yii\db\ActiveRecord
 {
@@ -41,10 +44,11 @@ class App extends \yii\db\ActiveRecord
     {
         return [
             [['name'], 'required'],
-            [['active', 'created_by', 'updated_by'], 'integer'],
+            [['owner', 'active', 'created_by', 'updated_by'], 'integer'],
             [['created_at', 'updated_at'], 'safe'],
             [['name'], 'string', 'max' => 100],
             [['owner_name', 'owner_email', 'apikey'], 'string', 'max' => 250],
+            [['id'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['id' => 'id']],
         ];
     }
 
@@ -56,6 +60,7 @@ class App extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'name' => 'Name',
+            'owner' => 'Owner',
             'owner_name' => 'Owner Name',
             'owner_email' => 'Owner Email',
             'apikey' => 'Apikey',
@@ -73,6 +78,14 @@ class App extends \yii\db\ActiveRecord
     public function getApiUsers()
     {
         return $this->hasMany(ApiUser::className(), ['app' => 'id']);
+    }
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getId0()
+    {
+        return $this->hasOne(User::className(), ['id' => 'id']);
     }
 
     /**
@@ -105,5 +118,13 @@ class App extends \yii\db\ActiveRecord
     public function getProducts()
     {
         return $this->hasMany(Product::className(), ['app' => 'id']);
+    }
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getTransactions()
+    {
+        return $this->hasMany(Transaction::className(), ['app' => 'id']);
     }
 }

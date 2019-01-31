@@ -21,6 +21,7 @@ class m190128_185157_user_setting extends Migration
         $this->createTable('user_setting', array(
             'id' => $this->primaryKey(11),
             'userid' => $this->integer(11),
+            'app' => $this->integer(11),
             'name' => $this->string(100)->notNull(),
             'type' => $this->string(12)->null(),
             'value' => $this->string(250)->null(),

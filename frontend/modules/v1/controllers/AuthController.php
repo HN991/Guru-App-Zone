@@ -40,11 +40,14 @@ class AuthController extends BaseController
     }
 
     public function actionLoginPhone(){
+
+        $app = \Yii::$app->get("app");
         $phone =  $this->getParam('phone');
         if(!$user = ApiUser::findOne(['phone' => $phone])){
             $user = new ApiUser();
             $user->auth =  'phone';
             $user->phone =  $phone;
+            $user->app =  $app->id;
             $user->confirmed = 0;
             if($user->save(false) && \Yii::$app->guru->authMobile($phone)){
                 return $this->respond(true,"We sent you a sms with the OTP");

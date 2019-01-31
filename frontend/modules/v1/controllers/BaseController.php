@@ -7,9 +7,11 @@
 
 namespace frontend\modules\v1\controllers;
 
+use common\models\App;
 use yii\filters\auth\HttpBasicAuth;
 use yii\filters\Cors;
 use yii\web\Controller;
+use yii\web\UnauthorizedHttpException;
 
 
 class BaseController extends Controller
@@ -34,6 +36,19 @@ class BaseController extends Controller
         ];
 
         return $behaviors;
+    }
+
+    public function beforeAction($action)
+    {
+        if(!\Yii::$app->request->headers->has('app')){
+            throw new UnauthorizedHttpException('App header missing');
+        }
+
+        if(!$app = App::findOne(['apikey' => \Yii::$app->request->headers->get('app')])){
+            throw new UnauthorizedHttpException('Invalid App header');
+        }
+        \Yii::$app->set('app' , $app);
+        return parent::beforeAction($action);
     }
 
     /**

@@ -9,6 +9,7 @@ use Yii;
  *
  * @property int $id
  * @property int $userid
+ * @property int $app
  * @property string $name
  * @property string $type
  * @property string $value
@@ -16,6 +17,7 @@ use Yii;
  * @property string $updated_at
  *
  * @property ApiUser $user
+ * @property App $app0
  */
 class UserSetting extends \yii\db\ActiveRecord
 {
@@ -33,13 +35,14 @@ class UserSetting extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['userid'], 'integer'],
+            [['userid', 'app'], 'integer'],
             [['name'], 'required'],
             [['created_at', 'updated_at'], 'safe'],
             [['name'], 'string', 'max' => 100],
             [['type'], 'string', 'max' => 12],
             [['value'], 'string', 'max' => 250],
             [['userid'], 'exist', 'skipOnError' => true, 'targetClass' => ApiUser::className(), 'targetAttribute' => ['userid' => 'id']],
+            [['app'], 'exist', 'skipOnError' => true, 'targetClass' => App::className(), 'targetAttribute' => ['app' => 'id']],
         ];
     }
 
@@ -51,6 +54,7 @@ class UserSetting extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'userid' => 'Userid',
+            'app' => 'App',
             'name' => 'Name',
             'type' => 'Type',
             'value' => 'Value',
@@ -65,5 +69,13 @@ class UserSetting extends \yii\db\ActiveRecord
     public function getUser()
     {
         return $this->hasOne(ApiUser::className(), ['id' => 'userid']);
+    }
+
+    /**
+     * @return \yii\db\ActiveQuery
+     */
+    public function getApp0()
+    {
+        return $this->hasOne(App::className(), ['id' => 'app']);
     }
 }
