@@ -5,7 +5,6 @@ namespace frontend\modules\v1\controllers;
 
 use common\models\ApiKey;
 use common\models\ApiUser;
-use OTPHP\TOTP;
 use yii\filters\AccessControl;
 
 class AuthController extends BaseController
@@ -102,8 +101,8 @@ class AuthController extends BaseController
     }
 
 
-    private function OtpGenerator($id, $phone){
-        $hash = base64_encode(md5($id . $phone));
-        return TOTP::create($hash, 30);
-    }
+//    private function OtpGenerator($id, $phone){
+//        $hash = base64_encode(md5($id . $phone));
+//        return TOTP::create($hash, 30);
+//    }
 }
