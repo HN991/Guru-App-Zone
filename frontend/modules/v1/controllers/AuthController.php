@@ -83,9 +83,7 @@ class AuthController extends BaseController
                 $apikey->userid = $user->id;
                 $apikey->token = md5(time(). 'rnnDstr#((012' . $user->id);
                 if($apikey->save(true)){
-                    return $this->respond(true, '', [
-                        'token' => $apikey->token,
-                    ]);
+                    return $this->respond(true, '', $apikey->token);
                 }else{
                     return $this->respond(false,"Sorry, something went wrong. Please try again", null, $apikey->getErrors());
                 }
