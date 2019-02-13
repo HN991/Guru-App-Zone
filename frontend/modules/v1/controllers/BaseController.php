@@ -9,6 +9,7 @@ namespace frontend\modules\v1\controllers;
 
 use common\models\App;
 use yii\filters\auth\HttpBasicAuth;
+use yii\filters\auth\HttpBearerAuth;
 use yii\filters\Cors;
 use yii\web\Controller;
 use yii\web\UnauthorizedHttpException;
@@ -31,7 +32,7 @@ class BaseController extends Controller
         ];
 
         $behaviors['authenticator'] = [
-            'class' => HttpBasicAuth::className(),
+            'class' => HttpBearerAuth::className(),
             'except' => ['options'],
         ];
 
