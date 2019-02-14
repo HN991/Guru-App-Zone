@@ -24,6 +24,13 @@ use Yii;
  */
 class Transaction extends \yii\db\ActiveRecord
 {
+
+    const STATUS_PENDING 		= 0;
+    const STATUS_ACTIVE	 		= 1;
+    const STATUS_DEACTIVATE_PENDING	= 2;
+    const STATUS_DEACTIVATED 		= 3;
+    const STATUS_PAYMENT_FAILD 		= 4;
+
     /**
      * {@inheritdoc}
      */

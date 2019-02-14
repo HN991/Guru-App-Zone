@@ -75,12 +75,20 @@ class OrderController extends BaseController
             return $this->respond(false, 'Product not found.');
         }
 
-        $user = ApiUser::findOne(\Yii::$app->user->id);
+        $userid = \Yii::$app->authManager->userid;
+        if (!$userid) $userid = \Yii::$app->user->id;
+        if (!$userid) {
+            return $this->respond(false, "User not found.");
+        }
+        $user = ApiUser::findOne($userid);
 
-        if(!$user || empty($user->phone) || $user->phone_verified == 0){
+        if(!$user){
+            return $this->respond(false, "User not found.");
+        } else if(empty($user->phone) || $user->phone_verified == 0){
             return $this->respond(false, 'Phone no not verified. Please verify before payments.');
         }
 
+//var_dump($user); exit();
         $transaction = new Transaction();
         $transaction->app = $user->app;
         $transaction->userid = $user->id;
@@ -90,7 +98,7 @@ class OrderController extends BaseController
         $transaction->payment_reference = $user->hps;
         $transaction->payment_status = Transaction::STATUS_PENDING;
 
-        if(!$transaction->save()){
+        if(!$transaction->save(false)){
             return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
         }
 
