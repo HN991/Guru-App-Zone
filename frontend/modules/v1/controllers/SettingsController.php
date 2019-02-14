@@ -5,6 +5,7 @@ namespace frontend\modules\v1\controllers;
 use common\models\AppSetting;
 use common\models\UserSetting;
 use yii\filters\AccessControl;
+use common\models\ApiUser;
 
 class SettingsController extends BaseController
 {
@@ -73,23 +74,29 @@ class SettingsController extends BaseController
         $type =  $this->getParam('type');
         $value =  $this->getParam('value');
 
-        $user = \Yii::$app->authManager->userid;
-	if (!$user) $user = \Yii::$app->user->id;
-	if (!$user) {
+        $userid = \Yii::$app->authManager->userid;
+	if (!$userid) $userid = \Yii::$app->user->id;
+	if (!$userid) {
 	    return $this->respond(false, "User not found.");
 	}
+
+	$user = ApiUser::findOne(['id' => $userid]);
+	if (!$user) {
+            return $this->respond(false, "User not found.");
+        }
 
         $setting = UserSetting::findOne([
             'name' => $name,
             'type' => $type,
-            'userid' => $user,
+            'userid' => $user->id,
         ]);
         if(!$setting){
             $setting = new UserSetting();
         }
+        $setting->userid = $user->id;
+        $setting->app = $user->app;
         $setting->name = $name;
         $setting->type = $type;
-        $setting->userid = $user;
         $setting->value = $value;
 
 	$r = $setting->save(false);
