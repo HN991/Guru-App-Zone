@@ -10,7 +10,7 @@ class ProductController extends BaseController
     public function actionIndex()
     {
         $user = ApiUser::findOne(\Yii::$app->user->id);
-        $products = Product::find(['active' => 1, ['app' => $user->app]])->all();
+        $products = Product::findAll(['active' => 1, 'app' => $user->app ]);
         return $this->respond(true, '', $products);
     }
 

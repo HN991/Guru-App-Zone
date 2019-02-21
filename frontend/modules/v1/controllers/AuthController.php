@@ -43,7 +43,7 @@ class AuthController extends BaseController
 
         $app = \Yii::$app->get("app");
         $phone =  $this->getParam('phone');
-        if(!$user = ApiUser::findOne(['phone' => $phone])){
+        if(!$user = ApiUser::findOne(['phone' => $phone, 'app' => $app->id ])){
             $user = new ApiUser();
             $user->auth =  'phone';
             $user->phone =  $phone;
@@ -66,9 +66,10 @@ class AuthController extends BaseController
     }
 
     public function actionVerifyPhone(){
+	$app = \Yii::$app->get("app");
         $phone =  $this->getParam('phone');
         $otp =  $this->getParam('otp');
-        $user = ApiUser::findOne(['phone' => $phone]);
+        $user = ApiUser::findOne(['phone' => $phone, 'app' => $app->id ]);
         if($user->save(false)){
             try{
                 $hps = \Yii::$app->guru->verifyMobile($phone, $otp);

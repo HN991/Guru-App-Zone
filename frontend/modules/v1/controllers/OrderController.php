@@ -88,7 +88,10 @@ class OrderController extends BaseController
             return $this->respond(false, 'Phone no not verified. Please verify before payments.');
         }
 
-//var_dump($user); exit();
+	if ($user->app !== $product->app){
+		return $this->respond(false, "Not a valid product for the app.");
+	}
+
         $transaction = new Transaction();
         $transaction->app = $user->app;
         $transaction->userid = $user->id;

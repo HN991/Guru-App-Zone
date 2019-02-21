@@ -5,6 +5,7 @@ namespace common\models;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use common\models\Product;
+use common\models\ApiUser;
 
 /**
  * ProductSearch represents the model behind the search form of `common\models\Product`.
@@ -57,10 +58,12 @@ class ProductSearch extends Product
             return $dataProvider;
         }
 
+	$user = ApiUser::findOne(\Yii::$app->user->id);
+
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'app' => $this->app,
+            'app' => $user->app,
             'price' => $this->price,
             'active' => $this->active,
             'created_by' => $this->created_by,

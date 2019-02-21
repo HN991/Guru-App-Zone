@@ -99,7 +99,7 @@ class ApiUser extends \yii\db\ActiveRecord implements IdentityInterface
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getApp0()
+    public function getApp()
     {
         return $this->hasOne(App::className(), ['id' => 'app']);
     }
