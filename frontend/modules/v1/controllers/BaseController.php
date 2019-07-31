@@ -41,6 +41,13 @@ class BaseController extends Controller
 
     public function beforeAction($action)
     {
+
+        if (\Yii::$app->getRequest()->getMethod() === 'OPTIONS') {
+            parent::beforeAction($action);
+            \Yii::$app->getResponse()->getHeaders()->set('Access-Control-Allow-Credentials', 'true');
+            \Yii::$app->end();
+        }
+
         if(!\Yii::$app->request->headers->has('app')){
             throw new UnauthorizedHttpException('App header missing');
         }
