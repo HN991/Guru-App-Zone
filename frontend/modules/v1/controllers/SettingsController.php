@@ -55,8 +55,7 @@ class SettingsController extends BaseController
         $type =  $this->getParam('type');
 	$app = \Yii::$app->get("app");
 
-        $user = \Yii::$app->authManager->userid;
-	if (!$user) $user = \Yii::$app->user->id;
+        $user = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
 	if (!$user) {
 	    return $this->respond(false, "User not found.");
 	}
@@ -76,8 +75,10 @@ class SettingsController extends BaseController
         $type =  $this->getParam('type');
         $value =  $this->getParam('value');
 
-        $userid = \Yii::$app->authManager->userid;
-	if (!$userid) $userid = \Yii::$app->user->id;
+        $userid = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
+
+        //$userid = \Yii::$app->authManager->userid;
+	//if (!$userid) $userid = \Yii::$app->user->id;
 	if (!$userid) {
 	    return $this->respond(false, "User not found.");
 	}

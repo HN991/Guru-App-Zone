@@ -14,7 +14,10 @@ return [
     'modules' => [
         'user' => [
             'class' => Da\User\Module::class,
-            ]
+	     'mailParams' => [
+                'fromEmail' => 'no-reply@guru.lk'
+            ],
+         ]
     ],
     'components' => [
         'request' => [
@@ -39,6 +42,20 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
+        'mailer' => [
+            'class' => 'yii\swiftmailer\Mailer',
+            'useFileTransport' => false,
+            'transport' => [
+                'class' => 'Swift_SmtpTransport',
+                'host' => 'smtp.mandrillapp.com',
+                'port' => '587',
+                'username' => 'dryize@gmail.com',
+                'password' => 'ARTh4pKEFJK4ZLVJlfGbnw',
+                'encryption' => 'tls',
+            ],
+        ],
+
+
         /*
         'urlManager' => [
             'enablePrettyUrl' => true,

@@ -108,6 +108,8 @@ class OrderController extends BaseController
         try{
             if(\Yii::$app->guru->charge($transaction)){
                 return $this->respond(true);
+            }else{
+                return $this->respond(false);
             }
         }catch (Exception $ex){
             return $this->respond(false, $ex->getMessage());

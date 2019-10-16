@@ -80,7 +80,7 @@ class Product extends \yii\db\ActiveRecord
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getApp0()
+    public function getApp()
     {
         return $this->hasOne(App::className(), ['id' => 'app']);
     }

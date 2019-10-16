@@ -59,11 +59,12 @@ class ProductSearch extends Product
         }
 
 	$user = ApiUser::findOne(\Yii::$app->user->id);
+	$app = App::findOne(['owner' => \Yii::$app->user->id]);
 
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'app' => $user->app,
+            'app' => $app->id,
             'price' => $this->price,
             'active' => $this->active,
             'created_by' => $this->created_by,

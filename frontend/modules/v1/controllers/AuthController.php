@@ -97,6 +97,19 @@ class AuthController extends BaseController
         }
     }
 
+    public function actionVerifyToken()
+    {
+	$app = \Yii::$app->get("app");
+        $token = $this->getParam('token');
+        $valid = ApiKey::findOne(['token' => $token ]);
+        if($valid){
+            return $this->respond(true, $token);
+        }else{
+            return $this->respond(false, "Token not valid.");
+        }
+
+    }
+
     public function actionLogout()
     {
 
