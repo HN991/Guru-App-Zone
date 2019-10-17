@@ -18,7 +18,7 @@ use common\models\Product;
 
     <?= $form->field($model, 'serial')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'count')->textInput(['value'=>1]) ?>
+    <?= $form->field($model, 'count')->textInput(['value'=> $model->count > 0 ? $model->count : 1]) ?>
 
     <!-- < ?= $form->field($model, 'usage')->textInput(['value'=>0]) ?> -->
 
