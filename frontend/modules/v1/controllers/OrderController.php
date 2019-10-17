@@ -2,65 +2,96 @@
 
 namespace frontend\modules\v1\controllers;
 
+use yii\filters\AccessControl;
+
 use common\models\ApiUser;
 use common\models\Order;
 use common\models\OrderItem;
 use common\models\Product;
 use common\models\Transaction;
+use common\models\ProductSerial;
+use common\models\SerialUsage;
+
 use Exception;
 
 class OrderController extends BaseController
 {
 
-//    public function actionOrder()
-//    {
-//        if(!$cart = $this->getParam('cart')){
-//            return $this->respond(false, 'Cart not found.');
-//        }
-//
-//        if(count($cart) == 0){
-//            return $this->respond(false, 'Cart is empty.');
-//        }
-//
-//        $tx = \Yii::$app->db->beginTransaction();
-//        try{
-//
-//            $order = new Order();
-//            $order->userid = \Yii::$app->user->id;
-//            if(!$order->save()){
-//                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
-//            }
-//            $total = 0;
-//            foreach ($cart as $item){
-//
-//                if($product = Product::findOne($cart->prodcut)) {
-//                    $orderitem = new OrderItem();
-//                    $orderitem->orderid = $order->id;
-//                    $orderitem->productid = $item['prodcut'];
-//                    $orderitem->quantity = $item['quantity'];
-//                    $orderitem->sub_total = ($item['quantity'] * $product->price);
-//                    $total += $orderitem->sub_total;
-//                    if(!$orderitem->save()){
-//                        throw new Exception("Sorry, something went wrong. Please try again", 0, $orderitem->getErrors());
-//                    }
-//                }
-//            }
-//
-//            $order->total = $total;
-//            if(!$order->save()){
-//                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
-//            }
-//
-//            $tx->commit();
-//            return $this->respond(true, "Order Placed successfully. Ref: {$order->id}", [
-//                'id' => $order->id,
-//                'total' => $order->total
-//            ]);
-//        }catch (Exception $ex){
-//            $tx->rollBack();
-//            return $this->respond(false, $ex->getMessage(), null, $ex->getTrace());
-//        }
-//    }
+    public function behaviors()
+    {
+        $behaviors = parent::behaviors();
+
+        $behaviors['access'] = [
+            'class' => AccessControl::className(),
+            'only' => ['order', 'update-payment', 'buy', 'purchases'],
+            'rules' => [
+                [
+                    'allow' => true,
+                    'actions' => ['order', 'update-payment', 'buy', 'purchases', 'serial-activate'],
+                    'roles' => ['?'],
+                ],
+                [
+                    'allow' => true,
+                    'actions' => ['order', 'update-payment', 'buy', 'purchases', 'serial-activate'],
+                    'roles' => ['@'],
+                ],
+            ],
+        ];
+
+        $behaviors['authenticator']['except'][] = 'app';
+
+        return $behaviors;
+    }
+
+    /* public function actionOrder()
+    {
+        if(!$cart = $this->getParam('cart')){
+            return $this->respond(false, 'Cart not found.');
+        }
+
+        if(count($cart) == 0){
+            return $this->respond(false, 'Cart is empty.');
+        }
+
+        $tx = \Yii::$app->db->beginTransaction();
+        try{
+
+            $order = new Order();
+            $order->userid = \Yii::$app->user->id;
+            if(!$order->save()){
+                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
+            }
+            $total = 0;
+            foreach ($cart as $item){
+
+                if($product = Product::findOne($cart->prodcut)) {
+                    $orderitem = new OrderItem();
+                    $orderitem->orderid = $order->id;
+                    $orderitem->productid = $item['prodcut'];
+                    $orderitem->quantity = $item['quantity'];
+                    $orderitem->sub_total = ($item['quantity'] * $product->price);
+                    $total += $orderitem->sub_total;
+                    if(!$orderitem->save()){
+                        throw new Exception("Sorry, something went wrong. Please try again", 0, $orderitem->getErrors());
+                    }
+                }
+            }
+
+            $order->total = $total;
+            if(!$order->save()){
+                throw new Exception("Sorry, something went wrong. Please try again", 0, $order->getErrors());
+            }
+
+            $tx->commit();
+            return $this->respond(true, "Order Placed successfully. Ref: {$order->id}", [
+                'id' => $order->id,
+                'total' => $order->total
+            ]);
+        }catch (Exception $ex){
+            $tx->rollBack();
+            return $this->respond(false, $ex->getMessage(), null, $ex->getTrace());
+        }
+    } */
 
     public function actionUpdatePayment()
     {
@@ -88,9 +119,9 @@ class OrderController extends BaseController
             return $this->respond(false, 'Phone no not verified. Please verify before payments.');
         }
 
-	if ($user->app !== $product->app){
-		return $this->respond(false, "Not a valid product for the app.");
-	}
+        if ($user->app !== $product->app){
+            return $this->respond(false, "Not a valid product for the app.");
+        }
 
         $transaction = new Transaction();
         $transaction->app = $user->app;
@@ -115,5 +146,85 @@ class OrderController extends BaseController
             return $this->respond(false, $ex->getMessage());
         }
 
+    }
+
+    public function actionSerialActivate()
+    {
+        $product_id = $this->getParam('product');
+        $serial_str = $this->getParam('serial');
+        
+        $user = ApiUser::findOne(\Yii::$app->user->id);
+
+        $product = Product::find()->where(['active' => 1, 'app' => $user->app, 'id' => $product_id ])->one();
+        if ($product){
+
+            $serial = ProductSerial::find()->where(['active' => 1,'product' => $product_id, 'serial' => $serial_str])->one();
+            if ($serial){
+                if ($serial->count > $serial->usage){
+
+                    $oldTrans = Transaction::find()
+                    ->select('transaction.*')
+                    ->where([
+                        'transaction.app' => $user->app,
+                        'transaction.userid' => $user->id,
+                        'transaction.product' => $product->id,
+                        'transaction.method' => 'serial',
+                        'serial_usage.id' => $serial->id,
+                        //'payment_status' => Transaction::STATUS_ACTIVE,
+                    ])
+                    ->innerJoin('serial_usage', 'serial_usage.transaction_id = transaction.id and serial_usage.userid = transaction.userid ')
+                    ->one();
+
+                    if ($oldTrans && $oldTrans->payment_status == Transaction::STATUS_ACTIVE){
+                        return $this->respond(true, 'Already activated', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $oldTrans->id]);
+                    }
+
+                    if (!$oldTrans){
+                        $transaction = new Transaction();
+                        $transaction->app = $user->app;
+                        $transaction->userid = $user->id;
+                        $transaction->product = $product->id;
+                        $transaction->amount = $product->price;
+                        $transaction->method = 'serial';
+                    } else {
+                        $transaction = $oldTrans;
+                    }
+                    $transaction->payment_reference = $user->hps;
+                    $transaction->payment_status = Transaction::STATUS_ACTIVE;
+                    $transaction->save(false);
+                    
+                    $serial->usage = $serial->usage + 1;
+                    
+                    $usage = new SerialUsage();
+                    $usage->serial_id = $serial->id;
+                    $usage->transaction_id = $transaction->id;
+                    $usage->userid = $user->id;
+                    $usage->save(false);
+
+                    return $this->respond(true, '', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $transaction->id]);
+                } else 
+                return $this->respond(false, 'Serial usage limit exceeded');
+            } else 
+            return $this->respond(false, 'Serial not found');
+        } else
+        return $this->respond(false, 'Product not found');
+    }
+
+    public function actionPurchases(){
+        $userid = \Yii::$app->user->id;
+        if (!$userid) {
+            return $this->respond(false, "User not found.");
+        }
+        $user = ApiUser::findOne($userid);
+
+        $transactions = Transaction::find()->where([
+            'userid' => $user,
+            'app' => $user->app,
+        ])->andWhere([
+            'or',
+            ['payment_status' => Transaction::STATUS_ACTIVE],
+            ['payment_status' => Transaction::STATUS_DEACTIVATED],
+        ])->all();
+        return $this->respond(true, '', $transactions);
     }
 }

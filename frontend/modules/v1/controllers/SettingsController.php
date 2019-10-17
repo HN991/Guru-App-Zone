@@ -39,7 +39,7 @@ class SettingsController extends BaseController
     public function actionApp()
     {
         $settings = [];
-	$app = \Yii::$app->get("app");
+	    $app = \Yii::$app->get("app");
         $type =  $this->getParam('type');
         if(!empty($type)){
             $settings = AppSetting::findAll([ 'type' => $type, 'app' => $app->id]);
@@ -53,12 +53,12 @@ class SettingsController extends BaseController
     {
         $settings = [];
         $type =  $this->getParam('type');
-	$app = \Yii::$app->get("app");
+        $app = \Yii::$app->get("app");
 
         $user = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
-	if (!$user) {
-	    return $this->respond(false, "User not found.");
-	}
+        if (!$user) {
+            return $this->respond(false, "User not found.");
+        }
 
         if(!empty($type)){
             $settings = UserSetting::findAll(['userid' => $user,  'type' => $type, 'app' => $app->id]);
@@ -71,20 +71,20 @@ class SettingsController extends BaseController
 
     public function actionSetUser()
     {
-	$name =  $this->getParam('name');
+	    $name =  $this->getParam('name');
         $type =  $this->getParam('type');
         $value =  $this->getParam('value');
 
         $userid = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
 
         //$userid = \Yii::$app->authManager->userid;
-	//if (!$userid) $userid = \Yii::$app->user->id;
-	if (!$userid) {
-	    return $this->respond(false, "User not found.");
-	}
+        //if (!$userid) $userid = \Yii::$app->user->id;
+        if (!$userid) {
+            return $this->respond(false, "User not found.");
+        }
 
-	$user = ApiUser::findOne(['id' => $userid]);
-	if (!$user) {
+        $user = ApiUser::findOne(['id' => $userid]);
+        if (!$user) {
             return $this->respond(false, "User not found.");
         }
 
@@ -102,7 +102,7 @@ class SettingsController extends BaseController
         $setting->type = $type;
         $setting->value = $value;
 
-	$r = $setting->save(false);
+	    $r = $setting->save(false);
         if($r){
             return $this->respond(true, 'success');
         }else{

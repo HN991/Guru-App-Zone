@@ -58,9 +58,9 @@ class AuthController extends BaseController
                 return $this->respond(true,"We sent you a sms with the OTP");
             }
         }
-//        $otpg = $this->OtpGenerator($user->id, $user->phone);
-//        $otp = $otpg->now();
-//        return $this->respond(true,"We sent you an sms with OTP ($otp) code.");
+        // $otpg = $this->OtpGenerator($user->id, $user->phone);
+        // $otp = $otpg->now();
+        // return $this->respond(true,"We sent you an sms with OTP ($otp) code.");
 
         return $this->respond(false,"Sorry, something went wrong. Please try again", $phone);
     }
