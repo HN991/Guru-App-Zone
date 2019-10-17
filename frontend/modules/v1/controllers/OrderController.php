@@ -194,6 +194,7 @@ class OrderController extends BaseController
                     $transaction->save(false);
                     
                     $serial->usage = $serial->usage + 1;
+                    $serial->save(false);
                     
                     $usage = new SerialUsage();
                     $usage->serial_id = $serial->id;
