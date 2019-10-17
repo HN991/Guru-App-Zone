@@ -38,12 +38,13 @@ AppAsset::register($this);
     $menuItems = [
         ['label' => 'Home', 'url' => ['/site/index']],
         ['label' => 'Products', 'url' => ['/product/index']],
+        ['label' => 'Serials', 'url' => ['/product-serial/index']],
         ['label' => 'Users', 'url' => ['/api-user/index']],
         ['label' => 'App Settings', 'url' => ['/app-setting/index']],
         ['label' => 'User Settings', 'url' => ['/user-setting/index']],
     ];
     if (Yii::$app->user->isGuest) {
-        $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];
+        $menuItems = [['label' => 'Login', 'url' => ['/site/login']]];
     } else {
         $menuItems[] = '<li>'
             . Html::beginForm(['/site/logout'], 'post')

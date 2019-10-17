@@ -4,13 +4,12 @@ namespace common\models;
 
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use common\models\Product;
-use common\models\ApiUser;
+use common\models\ProductSerial;
 
 /**
- * ProductSearch represents the model behind the search form of `common\models\Product`.
+ * ProductSerialSearch represents the model behind the search form of `common\models\ProductSerial`.
  */
-class ProductSearch extends Product
+class ProductSerialSearch extends ProductSerial
 {
     /**
      * {@inheritdoc}
@@ -18,9 +17,8 @@ class ProductSearch extends Product
     public function rules()
     {
         return [
-            [['id', 'app', 'active', 'created_by', 'updated_by'], 'integer'],
-            [['name', 'thumb', 'meta', 'created_at', 'updated_at'], 'safe'],
-            [['price'], 'number'],
+            [['id', 'product', 'count', 'usage', 'active'], 'integer'],
+            [['serial', 'created_at', 'updated_at'], 'safe'],
         ];
     }
 
@@ -42,7 +40,7 @@ class ProductSearch extends Product
      */
     public function search($params)
     {
-        $query = Product::find();
+        $query = ProductSerial::find();
 
         // add conditions that should always apply here
 
@@ -58,27 +56,18 @@ class ProductSearch extends Product
             return $dataProvider;
         }
 
-\Yii::$app->user->id	$user = ApiUser::findOne(\Yii::$app->user->id);
-
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'app' => $user->app,
-            'price' => $this->price,
+            'product' => $this->product,
+            'count' => $this->count,
+            'usage' => $this->usage,
             'active' => $this->active,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
 
-        $query->andFilterWhere(['like', 'name', $this->name])
-            ->andFilterWhere(['like', 'thumb', $this->thumb])
-            ->andFilterWhere(['like', 'meta', $this->meta]);
-
-        if($app = App::findOne(['owner' => \Yii::$app->user->id])){
-            $query->andFilterWhere(['app' => $app->id]);
-        }
+        $query->andFilterWhere(['like', 'serial', $this->serial]);
 
         return $dataProvider;
     }
