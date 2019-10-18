@@ -77,16 +77,15 @@ class BaseController extends Controller
         }
     }
 
-
     protected function getParam($key){
-        if(\Yii::$app->request->bodyParams && \Yii::$app->request->bodyParams[$key]){
+        if(\Yii::$app->request->bodyParams && isset(\Yii::$app->request->bodyParams[$key])){
             return \Yii::$app->request->bodyParams[$key];
         }
         return null;
     }
 
     protected function hasParam($key){
-        return (\Yii::$app->request->bodyParams && \Yii::$app->request->bodyParams[$key]);
+        return (\Yii::$app->request->bodyParams && isset(\Yii::$app->request->bodyParams[$key]));
     }
 
     /**
