@@ -21,7 +21,9 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'name') ?>
 
-    <?= $form->field($model, 'thumb') ?>
+    <!-- < ?= $form->field($model, 'thumb') ?> -->
+
+    <?= $form->field($model, 'group') ?>
 
     <?= $form->field($model, 'price') ?>
 

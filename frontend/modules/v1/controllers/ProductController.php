@@ -17,8 +17,13 @@ class ProductController extends BaseController
             $params['id'] = $productid;
         }
 
+        $group = $this->getParam('group');
+        if (!empty($group)) {
+            $params['group'] = $group;
+        }
+
         $meta = $this->getParam('meta');
-        if (!empty($meta) && $meta > 0) {
+        if (!empty($meta)) {
             $params['meta'] = $meta;
         }
 

@@ -28,6 +28,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'thumb',
             'price',
             //'meta',
+            'group',
             'active',
             //'created_by',
             //'updated_by',
