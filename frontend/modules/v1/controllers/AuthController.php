@@ -66,7 +66,7 @@ class AuthController extends BaseController
     }
 
     public function actionVerifyPhone(){
-	$app = \Yii::$app->get("app");
+	    $app = \Yii::$app->get("app");
         $phone =  $this->getParam('phone');
         $otp =  $this->getParam('otp');
         $user = ApiUser::findOne(['phone' => $phone, 'app' => $app->id ]);
@@ -99,7 +99,7 @@ class AuthController extends BaseController
 
     public function actionVerifyToken()
     {
-	$app = \Yii::$app->get("app");
+	    $app = \Yii::$app->get("app");
         $token = $this->getParam('token');
         $valid = ApiKey::findOne(['token' => $token ]);
         if($valid){
