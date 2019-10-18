@@ -11,11 +11,15 @@ use common\models\Product;
 use common\models\Transaction;
 use common\models\ProductSerial;
 use common\models\SerialUsage;
+use common\models\MobilePurchaseToken;
 
 use Exception;
 
 class OrderController extends BaseController
 {
+
+    const validator_dialog = "/^07(7|6)\d{7}$/gi";
+    const validator_mobitel= "/^07(0|1)\d{7}$/gi}";
 
     public function behaviors()
     {
@@ -101,22 +105,70 @@ class OrderController extends BaseController
         if(!$productid = $this->getParam('product')){
             return $this->respond(false, 'Product ID should be specified.');
         }
-
+        
         if(!$product = Product::findOne($productid)){
             return $this->respond(false, 'Product not found.');
         }
 
-        $userid = \Yii::$app->authManager->userid;
+        $userid = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
         if (!$userid) $userid = \Yii::$app->user->id;
         if (!$userid) {
             return $this->respond(false, "User not found.");
         }
         $user = ApiUser::findOne($userid);
-
         if(!$user){
             return $this->respond(false, "User not found.");
-        } else if(empty($user->phone) || $user->phone_verified == 0){
+        }
+        
+        $hps = $user->hps;
+
+        $phone = $this->getParam('phone');
+        if (!empty($phone) && strlen($phone) == 10) $phone = substr($phone, -9);
+
+        $otp = $this->getParam('otp');
+        if($phone && substr($user->phone, -9 == $phone) && $user->phone_verified == 1) {     // using same mobile when he registerd.
+            // Users same hps
+            $hps = $user->hps;
+
+        } else if($phone) {    // Uses of custom mobile number
+            $mPurchase = MobilePurchaseToken::findOne(['phone' => $phone]);
+
+            if(!$mPurchase && \Yii::$app->guru->authMobile($phone)){    // Send otp
+                $mPurchase = new MobilePurchaseToken();
+                $mPurchase->phone = $phone;
+                $mPurchase->save(false);
+                return $this->respond(true,"We sent you a sms with the OTP");
+            
+            } else if ($mPurchase && $mPurchase->phone_verified == 1){ // ok cool. We can use this mobile to do the perchase
+                $hps = $mPurchase->hps;
+
+            } else if ($mPurchase && !$otp && $mPurchase->phone_verified == 0){     // Check if phone is verified
+                return $this->respond(true,"We sent you a sms with the OTP");
+    
+            } else if ($mPurchase && $otp && $mPurchase->phone_verified == 0){    // Verify Mobile otp
+                try {
+                    $hps = \Yii::$app->guru->verifyMobile($phone, $otp);
+                    if ($hps){
+                        $user->hps = $mPurchase->hps = $hps;    // Updating hps to user
+                        $mPurchase->phone_verified = 1;
+                        $mPurchase->save(false);
+                        
+                        $user->save(false);
+                    } else {
+                        return $this->respond(false, "Invalid OTP");
+                    }
+                } catch (\Throwable $th) {
+                    return $this->respond(false, "Invalid OTP");
+                }
+                
+            } else { // any other error
+                return $this->respond(false, "Error sending OTP. Please try again.");
+
+            }
+
+        } else if(empty($user->phone) || $user->phone_verified == 0 || !$phone){
             return $this->respond(false, 'Phone no not verified. Please verify before payments.');
+
         }
 
         if ($user->app !== $product->app){
@@ -129,7 +181,7 @@ class OrderController extends BaseController
         $transaction->product = $product->id;
         $transaction->amount = $product->price;
         $transaction->method = 'phone';
-        $transaction->payment_reference = $user->hps;
+        $transaction->payment_reference = $hps;
         $transaction->payment_status = Transaction::STATUS_PENDING;
 
         if(!$transaction->save(false)){
