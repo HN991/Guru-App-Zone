@@ -126,26 +126,26 @@ class OrderController extends BaseController
         if (!empty($phone) && strlen($phone) == 10) $phone = substr($phone, -9);
 
         $otp = $this->getParam('otp');
-        if($phone && (substr($user->phone, -9) == $phone) && $user->phone_verified == 1) {     // using same mobile when he registerd.
+        /* if($phone && (substr($user->phone, -9) == $phone) && $user->phone_verified == 1) {     // using same mobile when he registerd.
             // Users same hps
             $hps = $user->hps;
 
-        } else if($phone) {    // Uses of custom mobile number
+        } else  */if($phone) {    // Uses of custom mobile number
             $phone = substr($user->phone, -9 == $phone);
 
             $mPurchase = MobilePurchaseToken::findOne(['phone' => $phone]);
 
-            if(!$mPurchase && \Yii::$app->guru->authMobile($phone)){    // Send otp
-                $mPurchase = new MobilePurchaseToken();
-                $mPurchase->phone = $phone;
-                $mPurchase->save(false);
-                return $this->respond(true,"We sent you a sms with the OTP");
-            
+            if(!$mPurchase || ($mPurchase && !$otp && $mPurchase->phone_verified == 0)){    // Send otp
+                if (\Yii::$app->guru->authMobile($phone)){
+                    $mPurchase = new MobilePurchaseToken();
+                    $mPurchase->phone = $phone;
+                    $mPurchase->save(false);
+                    return $this->respond(true,"We sent you a sms with the OTP", 'OTP');
+                } else 
+                    return $this->respond(false, "Error sending OTP. Please try again.");
+
             } else if ($mPurchase && $mPurchase->phone_verified == 1){ // ok cool. We can use this mobile to do the perchase
                 $hps = $mPurchase->hps;
-
-            } else if ($mPurchase && !$otp && $mPurchase->phone_verified == 0){     // Check if phone is verified
-                return $this->respond(true,"We sent you a sms with the OTP");
     
             } else if ($mPurchase && $otp && $mPurchase->phone_verified == 0){    // Verify Mobile otp
                 try {
