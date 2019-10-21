@@ -78,6 +78,8 @@ class AuthController extends BaseController
                 }
                 $user->hps = $hps;
                 $user->phone_verified = 1;
+                $user->lastlogin = date('Y-m-d h:i:s');
+                $user->loginexpire = date('Y-m-d h:i:s', strtotime("+1 week"));
                 $user->save(false);
                 //generate key
                 $apikey = new ApiKey();
@@ -104,6 +106,25 @@ class AuthController extends BaseController
         $valid = ApiKey::findOne(['token' => $token ]);
         if($valid){
             return $this->respond(true, $token);
+        }else{
+            return $this->respond(false, "Token not valid.");
+        }
+
+    }
+
+    public function actionValidateToken()
+    {
+	    $app = \Yii::$app->get("app");
+        $token = $this->getParam('token');
+        $valid = ApiKey::findOne(['token' => $token]);
+        if($valid){
+            $user = ApiUser::find()->where(['id'=>$valid->userid, 'app' => $app->id])->andWhere(['>', 'loginexpire', date('Y:m:d h:i:s', strtotime('+1 hour')) ]);
+            //var_dump($user->createCommand()->getRawSql()); exit;
+            $user = $user->one();
+            if ($user){
+                return $this->respond(true, $token);
+            }
+            return $this->respond(false, "Token not valid.");
         }else{
             return $this->respond(false, "Token not valid.");
         }
