@@ -41,11 +41,13 @@ class SettingsController extends BaseController
         $settings = [];
 	    $app = \Yii::$app->get("app");
         $type =  $this->getParam('type');
-        if(!empty($type)){
-            $settings = AppSetting::findAll([ 'type' => $type, 'app' => $app->id]);
-        }else{
-            $settings = AppSetting::findAll([ 'app' => $app->id ]);
-        }
+	    $name =  $this->getParam('name');
+
+        $params = ['app' => $app->id];
+        if(!empty($type)) $params['type'] = $type;
+        if(!empty($name)) $params['name'] = $name;
+        $settings = AppSetting::findAll($params);
+
         return $this->respond(true, '', $settings);
     }
 
@@ -53,6 +55,7 @@ class SettingsController extends BaseController
     {
         $settings = [];
         $type =  $this->getParam('type');
+	    $name =  $this->getParam('name');
         $app = \Yii::$app->get("app");
 
         $user = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
@@ -60,11 +63,12 @@ class SettingsController extends BaseController
             return $this->respond(false, "User not found.");
         }
 
-        if(!empty($type)){
-            $settings = UserSetting::findAll(['userid' => $user,  'type' => $type, 'app' => $app->id]);
-        }else{
-            $settings = UserSetting::findAll(['userid' => $user, 'app' => $app->id]);
-        }
+        $params = ['userid' => $user, 'app' => $app->id];
+
+        if(!empty($type)) $params['type'] = $type;
+        if(!empty($name)) $params['name'] = $name;
+
+        $settings = UserSetting::findAll($params);
 
         return $this->respond(true, '', $settings);
     }
