@@ -17,7 +17,7 @@ class AuthController extends BaseController
 
         $behaviors['access'] = [
             'class' => AccessControl::className(),
-            'only' => ['login-phone', 'logout'],
+            'only' => ['login-phone', 'logout', 'validate-token'],
             'rules' => [
                 [
                     'allow' => true,
