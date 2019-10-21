@@ -8,6 +8,7 @@ use common\models\ApiUser;
 use common\models\Order;
 use common\models\OrderItem;
 use common\models\Product;
+use common\models\Purchase;
 use common\models\Transaction;
 use common\models\ProductSerial;
 use common\models\SerialUsage;
@@ -177,6 +178,19 @@ class OrderController extends BaseController
             return $this->respond(false, "Not a valid product for the app.");
         }
 
+        $purchase = new Purchase();
+        $purchase->app = $user->app;
+        $purchase->product = $product->id;
+        $purchase->userid = $user->id;
+        $purchase->method = 'phone';
+        $purchase->status = Purchase::STATUS_PENDING;
+        $purchase->updated_at = date('Y:m:d h:i:s');
+        $purchase->transaction_id = $transaction->id;
+        $purchase->save(false);
+        if(!$purchase->save(false)){
+            return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
+        }
+
         $transaction = new Transaction();
         $transaction->app = $user->app;
         $transaction->userid = $user->id;
@@ -185,7 +199,6 @@ class OrderController extends BaseController
         $transaction->method = 'phone';
         $transaction->payment_reference = $hps;
         $transaction->payment_status = Transaction::STATUS_PENDING;
-
         if(!$transaction->save(false)){
             return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
         }
@@ -197,11 +210,15 @@ class OrderController extends BaseController
 
         try{
             if ($phone == '776127374'){
+                $purchase->status = Purchase::STATUS_ACTIVE;
+                $purchase->save(false);
                 $transaction->payment_status = Transaction::STATUS_ACTIVE;
                 $transaction->save(false);
                 return $this->respond(true, "Success for test numbers.", $ret);
             }
             if(\Yii::$app->guru->charge($transaction)){
+                $purchase->status = Purchase::STATUS_ACTIVE;
+                $purchase->save(false);
                 $transaction->payment_status = Transaction::STATUS_ACTIVE;
                 $transaction->save(false);
                 return $this->respond(true, '', $ret);
@@ -228,43 +245,53 @@ class OrderController extends BaseController
             if ($serial){
                 if ($serial->count > $serial->usage){
 
-                    $oldTrans = Transaction::find()
-                    ->select('transaction.*')
+                    $oldPurchase = Purchase::find()
+                    ->select('purchase.*')
                     ->where([
-                        'transaction.app' => $user->app,
-                        'transaction.userid' => $user->id,
-                        'transaction.product' => $product->id,
-                        'transaction.method' => 'serial',
+                        'purchase.app' => $user->app,
+                        'purchase.userid' => $user->id,
+                        'purchase.product' => $product->id,
+                        'purchase.method' => 'serial',
                         'serial_usage.id' => $serial->id,
-                        //'payment_status' => Transaction::STATUS_ACTIVE,
+                        //'status' => Purchase::STATUS_ACTIVE,
                     ])
-                    ->innerJoin('serial_usage', 'serial_usage.transaction_id = transaction.id and serial_usage.userid = transaction.userid ')
+                    ->innerJoin('serial_usage', 'serial_usage.purchase_id = purchase.id and serial_usage.userid = purchase.userid ')
                     ->one();
 
-                    if ($oldTrans && $oldTrans->payment_status == Transaction::STATUS_ACTIVE){
-                        return $this->respond(true, 'Already activated', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $oldTrans->id]);
+                    if ($oldPurchase && $oldPurchase->status == Transaction::STATUS_ACTIVE){
+                        return $this->respond(true, 'Already activated', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $oldPurchase->id]);
                     }
 
-                    if (!$oldTrans){
-                        $transaction = new Transaction();
-                        $transaction->app = $user->app;
-                        $transaction->userid = $user->id;
-                        $transaction->product = $product->id;
-                        $transaction->amount = $product->price;
-                        $transaction->method = 'serial';
-                    } else {
-                        $transaction = $oldTrans;
-                    }
+                    $transaction = new Transaction();
+                    $transaction->app = $user->app;
+                    $transaction->userid = $user->id;
+                    $transaction->product = $product->id;
+                    $transaction->amount = $product->price;
+                    $transaction->method = 'serial';
                     $transaction->payment_reference = $user->hps;
                     $transaction->payment_status = Transaction::STATUS_ACTIVE;
                     $transaction->save(false);
+
+                    if (!$oldPurchase){
+                        $purchase = new Purchase();
+                        $purchase->app = $user->app;
+                        $purchase->product = $product->id;
+                        $purchase->userid = $user->id;
+                        $purchase->method = 'serial';
+                        $purchase->updated_at = date('Y:m:d h:i:s');
+                    } else {
+                        $purchase = $oldPurchase;
+                    }
+                    $purchase->transaction_id = $transaction->id;
+                    $purchase->status = Purchase::STATUS_ACTIVE;
+                    $purchase->save(false);
                     
                     $serial->usage = $serial->usage + 1;
                     $serial->save(false);
                     
                     $usage = new SerialUsage();
                     $usage->serial_id = $serial->id;
-                    $usage->transaction_id = $transaction->id;
+                    $usage->purchase_id = $transaction->id;
                     $usage->userid = $user->id;
                     $usage->save(false);
 
@@ -284,13 +311,13 @@ class OrderController extends BaseController
         }
         $user = ApiUser::findOne($userid);
 
-        $transactions = Transaction::find()->where([
+        $transactions = Purchase::find()->where([
             'userid' => $user,
             'app' => $user->app,
         ])->andWhere([
             'or',
-            ['payment_status' => Transaction::STATUS_ACTIVE],
-            ['payment_status' => Transaction::STATUS_DEACTIVATED],
+            ['status' => Purchase::STATUS_ACTIVE],
+            ['status' => Purchase::STATUS_DEACTIVATED],
         ])->all();
         return $this->respond(true, '', $transactions);
     }
