@@ -164,7 +164,7 @@ class OrderController extends BaseController
                 }
                 
             } else { // any other error
-                return $this->respond(false, "Error sending OTP. Please try again.")
+                return $this->respond(false, "Error sending OTP. Please try again.");
             }
 
         } else if(empty($user->phone) || $user->phone_verified == 0 || !$phone){
@@ -190,7 +190,7 @@ class OrderController extends BaseController
             return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
         }
 
-        $ret = new stdClass();
+        $ret = new \stdClass();
         $ret->product = $product->id;
         $ret->price = $product->price;
         $ret->trans_id = $transaction->id;
@@ -206,7 +206,7 @@ class OrderController extends BaseController
             } else {
                 return $this->respond(false);
             }
-        } catch (Exception $ex) {
+        } catch (Exception $ex){
             return $this->respond(false, $ex->getMessage());
         }
 
