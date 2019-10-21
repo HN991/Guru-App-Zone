@@ -178,6 +178,24 @@ class OrderController extends BaseController
             return $this->respond(false, "Not a valid product for the app.");
         }
 
+
+        $ret = new \stdClass();
+        $ret->product = $product->id;
+        $ret->price = $product->price;
+
+        $purchase = Purchase::find()
+        ->where([
+            'app' => $user->app,
+            'userid' => $user->id,
+            'product' => $product->id,
+            'method' => 'phone',
+        ])
+        ->one();
+        if ($purchase && $purchase->status == Purchase::STATUS_ACTIVE){
+            $ret->activation = $purchase->id;
+            return $this->respond(true, "Already Activated", $ret);
+        }
+
         $purchase = new Purchase();
         $purchase->app = $user->app;
         $purchase->product = $product->id;
@@ -190,6 +208,7 @@ class OrderController extends BaseController
         if(!$purchase->save(false)){
             return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
         }
+        $ret->activation = $purchase->id;
 
         $transaction = new Transaction();
         $transaction->app = $user->app;
@@ -202,11 +221,6 @@ class OrderController extends BaseController
         if(!$transaction->save(false)){
             return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
         }
-
-        $ret = new \stdClass();
-        $ret->product = $product->id;
-        $ret->price = $product->price;
-        $ret->trans_id = $transaction->id;
 
         try{
             if ($phone == '776127374'){
