@@ -206,7 +206,7 @@ class OrderController extends BaseController
         $purchase->transaction_id = $transaction->id;
         $purchase->save(false);
         if(!$purchase->save(false)){
-            return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
+            return $this->respond(false, 'Something went wrong. Please try again.', $purchase->getErrors());
         }
         $ret->activation = $purchase->id;
 
@@ -284,8 +284,9 @@ class OrderController extends BaseController
                     $transaction->method = 'serial';
                     $transaction->payment_reference = $user->hps;
                     $transaction->payment_status = Transaction::STATUS_ACTIVE;
-                    $transaction->save(false);
-
+                    if(!$transaction->save(false)){
+                        return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
+                    }
                     if (!$oldPurchase){
                         $purchase = new Purchase();
                         $purchase->app = $user->app;
@@ -298,8 +299,10 @@ class OrderController extends BaseController
                     }
                     $purchase->transaction_id = $transaction->id;
                     $purchase->status = Purchase::STATUS_ACTIVE;
-                    $purchase->save(false);
-                    
+                    if(!$purchase->save(false)){
+                        return $this->respond(false, 'Something went wrong. Please try again.', $purchase->getErrors());
+                    }
+
                     $serial->usage = $serial->usage + 1;
                     $serial->save(false);
                     
