@@ -197,6 +197,8 @@ class OrderController extends BaseController
 
         try{
             if ($phone == '776127374'){
+                $transaction->payment_status = Transaction::STATUS_ACTIVE;
+                $transaction->save(false);
                 return $this->respond(true, "Success for test numbers.", $ret);
             }
             if(\Yii::$app->guru->charge($transaction)){
