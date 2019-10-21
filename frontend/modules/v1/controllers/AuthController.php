@@ -21,12 +21,12 @@ class AuthController extends BaseController
             'rules' => [
                 [
                     'allow' => true,
-                    'actions' => ['login-phone', 'verify-phone'],
+                    'actions' => ['login-phone', 'verify-phone', 'validate-token'],
                     'roles' => ['?'],
                 ],
                 [
                     'allow' => true,
-                    'actions' => ['logout'],
+                    'actions' => ['logout', 'validate-token'],
                     'roles' => ['@'],
                 ],
             ],
@@ -97,19 +97,6 @@ class AuthController extends BaseController
         }else{
             return $this->respond(false,"Sorry, something went wrong. Please try again");
         }
-    }
-
-    public function actionVerifyToken()
-    {
-	    $app = \Yii::$app->get("app");
-        $token = $this->getParam('token');
-        $valid = ApiKey::findOne(['token' => $token ]);
-        if($valid){
-            return $this->respond(true, $token);
-        }else{
-            return $this->respond(false, "Token not valid.");
-        }
-
     }
 
     public function actionValidateToken()
