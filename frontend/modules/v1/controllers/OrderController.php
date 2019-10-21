@@ -195,6 +195,18 @@ class OrderController extends BaseController
             $ret->activation = $purchase->id;
             return $this->respond(true, "Already Activated", $ret);
         }
+        
+        $transaction = new Transaction();
+        $transaction->app = $user->app;
+        $transaction->userid = $user->id;
+        $transaction->product = $product->id;
+        $transaction->amount = $product->price;
+        $transaction->method = 'phone';
+        $transaction->payment_reference = $hps;
+        $transaction->payment_status = Transaction::STATUS_PENDING;
+        if(!$transaction->save(false)){
+            return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
+        }
 
         $purchase = new Purchase();
         $purchase->app = $user->app;
@@ -210,17 +222,6 @@ class OrderController extends BaseController
         }
         $ret->activation = $purchase->id;
 
-        $transaction = new Transaction();
-        $transaction->app = $user->app;
-        $transaction->userid = $user->id;
-        $transaction->product = $product->id;
-        $transaction->amount = $product->price;
-        $transaction->method = 'phone';
-        $transaction->payment_reference = $hps;
-        $transaction->payment_status = Transaction::STATUS_PENDING;
-        if(!$transaction->save(false)){
-            return $this->respond(false, 'Something went wrong. Please try again.', $transaction->getErrors());
-        }
 
         try{
             if ($phone == '776127374'){
