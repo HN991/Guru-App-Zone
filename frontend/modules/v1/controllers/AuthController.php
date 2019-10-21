@@ -34,6 +34,7 @@ class AuthController extends BaseController
 
         $behaviors['authenticator']['except'][] = 'login-phone';
         $behaviors['authenticator']['except'][] = 'verify-phone';
+        $behaviors['authenticator']['except'][] = 'validate-token';
 
 
         return $behaviors;
