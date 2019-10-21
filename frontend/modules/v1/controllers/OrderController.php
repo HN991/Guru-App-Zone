@@ -309,7 +309,7 @@ class OrderController extends BaseController
                     $usage->userid = $user->id;
                     $usage->save(false);
 
-                    return $this->respond(true, '', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $transaction->id]);
+                    return $this->respond(true, '', ['product' => $product_id, 'serial' => $serial_str, 'activation' => $purchase->id]);
                 } else 
                 return $this->respond(false, 'Serial usage limit exceeded');
             } else 
