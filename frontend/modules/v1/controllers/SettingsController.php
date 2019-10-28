@@ -103,8 +103,7 @@ class SettingsController extends BaseController
         $setting->type = $type;
         $setting->value = $value;
 
-	    $r = $setting->save(false);
-        if($r){
+        if($setting->save(false)){
             return $this->respond(true, 'success');
         }else{
             return $this->respond(false, $setting->getErrorSummary(true));
