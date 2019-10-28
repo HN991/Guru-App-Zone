@@ -16,7 +16,7 @@ class SettingsController extends BaseController
 
         $behaviors['access'] = [
             'class' => AccessControl::className(),
-            'only' => ['app', 'user', 'set-user'],
+            'only' => ['app', 'user', 'set-user', 'remove-user'],
             'rules' => [
                 [
                     'allow' => true,
@@ -25,7 +25,7 @@ class SettingsController extends BaseController
                 ],
                 [
                     'allow' => true,
-                    'actions' => ['user', 'set-user'],
+                    'actions' => ['user', 'set-user', 'remove-user'],
                     'roles' => ['@'],
                 ],
             ],
@@ -80,9 +80,6 @@ class SettingsController extends BaseController
         $value =  $this->getParam('value');
 
         $userid = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
-
-        //$userid = \Yii::$app->authManager->userid;
-        //if (!$userid) $userid = \Yii::$app->user->id;
         if (!$userid) {
             return $this->respond(false, "User not found.");
         }
@@ -110,6 +107,32 @@ class SettingsController extends BaseController
         if($r){
             return $this->respond(true, 'success');
         }else{
+            return $this->respond(false, $setting->getErrorSummary(true));
+        }
+    }
+
+    public function actionRemoveUser(){
+	    $name = $this->getParam('name');
+        $type = $this->getParam('type');
+
+        $userid = isset(\Yii::$app->authManager) ? \Yii::$app->authManager->userid : (isset(\Yii::$app->user) ? \Yii::$app->user->id : false);
+        if (!$userid) {
+            return $this->respond(false, "User not found.");
+        }
+
+        $user = ApiUser::findOne(['id' => $userid]);
+        if (!$user) {
+            return $this->respond(false, "User not found.");
+        }
+
+        $setting = UserSetting::find()->where([
+            'name' => $name,
+            'type' => $type,
+            'userid' => $user->id,
+        ])->one();
+        if ($setting){
+            return $this->respond($setting->delete(), '');
+        } else {
             return $this->respond(false, $setting->getErrorSummary(true));
         }
     }
