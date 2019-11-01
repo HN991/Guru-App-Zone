@@ -87,7 +87,7 @@ class AuthController extends BaseController
                 $apikey->userid = $user->id;
                 $apikey->token = md5(time(). 'rnnDstr#((012' . $user->id);
                 if($apikey->save(true)){
-                    return $this->respond(true, '', $apikey->token);
+                    return $this->respond(true, time(), $apikey->token);
                 }else{
                     return $this->respond(false,"Sorry, something went wrong. Please try again", null, $apikey->getErrors());
                 }
@@ -110,7 +110,7 @@ class AuthController extends BaseController
             //var_dump($user->createCommand()->getRawSql()); exit;
             $user = $user->one();
             if ($user){
-                return $this->respond(true, $token);
+                return $this->respond(true, time(), $token);
             }
             return $this->respond(false, "Token not valid.");
         }else{
