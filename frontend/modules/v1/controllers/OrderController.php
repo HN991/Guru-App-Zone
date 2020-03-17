@@ -224,7 +224,8 @@ class OrderController extends BaseController
 
 
         try{
-            if ($phone == '776127374'){
+            $ignore_list = \Yii::$app->params['payment_ignore'];
+            if (in_array(substr($phone, -9), $ignore_list)){
                 $purchase->status = Purchase::STATUS_ACTIVE;
                 $purchase->save(false);
                 $transaction->payment_status = Transaction::STATUS_ACTIVE;
