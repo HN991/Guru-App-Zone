@@ -40,6 +40,7 @@ AppAsset::register($this);
         ['label' => 'Products', 'url' => ['/product/index']],
         ['label' => 'Serials', 'url' => ['/product-serial/index']],
         ['label' => 'Users', 'url' => ['/api-user/index']],
+        ['label' => 'Transactions', 'url' => ['/transaction/index']],
         ['label' => 'App Settings', 'url' => ['/app-setting/index']],
         ['label' => 'User Settings', 'url' => ['/user-setting/index']],
     ];
