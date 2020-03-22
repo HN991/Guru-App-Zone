@@ -181,6 +181,7 @@ class OrderController extends BaseController
 
         $ret = new \stdClass();
         $ret->product = $product->id;
+        $ret->name = $product->name;
         $ret->price = $product->price;
 
         $purchase = Purchase::find()
