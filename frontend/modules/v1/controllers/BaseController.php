@@ -56,9 +56,9 @@ class BaseController extends Controller
             throw new UnauthorizedHttpException('Invalid App header');
         }
 
-        \Yii::$app->set('production', true);
-        if(\Yii::$app->request->headers->has('production') && \Yii::$app->request->headers->get('production') == 'true'){
-            \Yii::$app->set('production', false);
+        \Yii::$app->params['production'] = true;
+        if(\Yii::$app->request->headers->has('production') && \Yii::$app->request->headers->get('production') == 'false'){
+            \Yii::$app->params['production'] = false;
         }
 
         \Yii::$app->set('app' , $app);

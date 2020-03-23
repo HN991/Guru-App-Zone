@@ -12,8 +12,7 @@ class ProductController extends BaseController
         $user = ApiUser::findOne(\Yii::$app->user->id);
         $params = ['app' => $user->app ];
         
-        //$params['active'] = isset(\Yii::$app->production) && \Yii::$app->production == false ? 1 : 0;
-        $params['active'] = 1;
+        $params['active'] = \Yii::$app->params['production'] == false ? 1 : 0;
         
         $productid = $this->getParam('product');
         if (!empty($productid) && $productid > 0) {
