@@ -255,13 +255,13 @@ class OrderController extends BaseController
         $user = ApiUser::findOne(\Yii::$app->user->id);
 
         $params = ['app' => $user->app, 'id' => $product_id ];
-        $params['active'] = \Yii::$app->params['production'] == false ? 1 : 0;
+        if (\Yii::$app->params['production'] == true) $params['active'] = 1;
 
         $product = Product::find()->where($params)->one();
         if ($product){
 
             $params = ['product' => $product_id, 'serial' => $serial_str];
-            $params['active'] = \Yii::$app->params['production'] == false ? 1 : 0;
+            if (\Yii::$app->params['production'] == true) $params['active'] = 1;
 
             $serial = ProductSerial::find()->where($params)->one();
             if ($serial){
