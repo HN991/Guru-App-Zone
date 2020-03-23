@@ -178,7 +178,6 @@ class OrderController extends BaseController
             return $this->respond(false, "Not a valid product for the app.");
         }
 
-
         $ret = new \stdClass();
         $ret->product = $product->id;
         $ret->name = $product->name;
@@ -255,10 +254,16 @@ class OrderController extends BaseController
         
         $user = ApiUser::findOne(\Yii::$app->user->id);
 
-        $product = Product::find()->where(['active' => 1, 'app' => $user->app, 'id' => $product_id ])->one();
+        $params = ['app' => $user->app, 'id' => $product_id ];
+        $params['active'] = \Yii::$app->production == false ? 1 : 0;
+
+        $product = Product::find()->where($params)->one();
         if ($product){
 
-            $serial = ProductSerial::find()->where(['active' => 1,'product' => $product_id, 'serial' => $serial_str])->one();
+            $params = ['product' => $product_id, 'serial' => $serial_str];
+            $params['active'] = \Yii::$app->production == false ? 1 : 0;
+
+            $serial = ProductSerial::find()->where($params)->one();
             if ($serial){
                 if ($serial->count > $serial->usage){
 

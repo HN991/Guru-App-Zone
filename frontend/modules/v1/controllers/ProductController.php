@@ -10,7 +10,9 @@ class ProductController extends BaseController
     public function actionIndex()
     {
         $user = ApiUser::findOne(\Yii::$app->user->id);
-        $params = ['active' => 1, 'app' => $user->app ];
+        $params = ['app' => $user->app ];
+        
+        $params['active'] = \Yii::$app->production == false ? 1 : 0;
         
         $productid = $this->getParam('product');
         if (!empty($productid) && $productid > 0) {
