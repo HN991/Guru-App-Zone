@@ -2,6 +2,7 @@
 
 use yii\helpers\Html;
 use yii\grid\GridView;
+use common\models\ApiUser;
 
 /* @var $this yii\web\View */
 /* @var $searchModel common\models\TransactionSearch */
@@ -25,6 +26,13 @@ $this->params['breadcrumbs'][] = $this->title;
         'columns' => [
             'id',
             'userid',
+            [
+                'attribute' => 'userid',
+                'label' => 'Phone',
+                'value' => function($model){
+                    return ApiUser::findOne($model->userid)->phone;
+                }
+            ],
             'product',
             'amount',
             //'method',
