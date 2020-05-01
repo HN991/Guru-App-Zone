@@ -60,9 +60,16 @@ class UserSettingSearch extends UserSetting
         $query->andFilterWhere([
             'id' => $this->id,
             'userid' => $this->userid,
-            'created_at' => $this->created_at,
+            //'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
+
+        if (isset($this->created_at) && strpos($this->created_at, "-") > 0){
+            $expl = explode(" - ", $this->created_at);
+            $start = date('Y-m-d H:i:s', strtotime($expl[0]." 00:00:00") );
+            $end = date('Y-m-d H:i:s', strtotime($expl[1]." 23:59:59"));
+            $query->andFilterWhere(['between', 'created_at', $start, $end]);
+        }
 
         $query->andFilterWhere(['like', 'name', $this->name])
             ->andFilterWhere(['like', 'type', $this->type])
