@@ -3,6 +3,8 @@
 use yii\helpers\Html;
 use yii\grid\GridView;
 use yii\widgets\Pjax;
+
+use common\models\Product;
 /* @var $this yii\web\View */
 /* @var $searchModel common\models\ProductSerialSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -27,7 +29,12 @@ $this->params['breadcrumbs'][] = $this->title;
             ['class' => 'yii\grid\SerialColumn'],
 
             'id',
-            'product',
+            [
+                'attribute' => 'product',
+                'value' => function ($model){
+                    return Product::findOne($model->product)->name;
+                }
+            ],
             'serial',
             'count',
             'usage',
