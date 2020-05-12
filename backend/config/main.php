@@ -17,7 +17,8 @@ return [
 	     'mailParams' => [
                 'fromEmail' => 'no-reply@guru.lk'
             ],
-         ]
+        ],
+        'gridview' => ['class' => 'kartik\grid\Module']
     ],
     'components' => [
         'request' => [

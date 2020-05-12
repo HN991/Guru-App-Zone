@@ -2,7 +2,7 @@
 
 use yii\helpers\Html;
 //use yii\grid\GridView;
-use \kartik\grid\GridView;
+use kartik\grid\GridView;
 
 use kartik\export\ExportMenu;
 use kartik\daterange\DateRangePicker;
@@ -24,12 +24,12 @@ $this->params['breadcrumbs'][] = $this->title;
             'auth_reference',
             'displayName',
             //'username',
-            'email:email',
+            'email',
             'phone',
             //'password',
             //'meta',
             //'confirmed',
-            'email_verified:email',
+            'email_verified',
             'phone_verified',
             //'hps',
             'blocked',
@@ -61,5 +61,6 @@ $this->params['breadcrumbs'][] = $this->title;
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => $cols,
+        'pjax'=>true,
     ]); ?>
 </div>
