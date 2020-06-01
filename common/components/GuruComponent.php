@@ -69,7 +69,9 @@ class GuruComponent
     private function sendPaymentGatewayRequest($path, $data){
 
         $url = \Yii::$app->params['guru.payment_url'] . $path;
-        $client = new Client();
+        $client = new Client([
+            'verify' => false
+        ]);
         $res = $client->request('POST', $url, [
             'auth' => [\Yii::$app->params['guru.key'] , \Yii::$app->params['guru.secret']],
             'Content-Type' => 'application/json',
